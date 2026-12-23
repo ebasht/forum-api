@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Форум 6Л</title>
+<style>
+:root{--bg:#131316;--panel:#1c1c21;--panel2:#25252c;--field:#2e2e36;--border:#38383f;--accent:#d92b3a;--accent2:#ff5c68;--soft:rgba(217,43,58,.14);--gold:#ffb64f;--ok:#43d17c;--text:#e6e3e0;--muted:#9b968f;--r:10px;--rs:8px;--sh:0 6px 20px rgba(0,0,0,.4)}
+[data-theme="day"]{--bg:#ece9e7;--panel:#fff;--panel2:#f4f1ef;--field:#e8e4e1;--border:#dcd7d3;--accent:#c21f2d;--accent2:#a01623;--soft:rgba(194,31,45,.09);--gold:#b57a17;--ok:#2fa05c;--text:#26221f;--muted:#7a736d}
+[data-theme="wine"]{--bg:#1a1013;--panel:#241419;--panel2:#2e1a20;--field:#3a222a;--border:#45282f;--accent:#e0364a;--accent2:#ff7080;--soft:rgba(224,54,74,.16);--text:#f0e3e4;--muted:#a8888d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Tahoma,sans-serif;font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--accent2);text-decoration:none;cursor:pointer}
+::-webkit-scrollbar{width:7px}
+::-webkit-scrollbar-thumb{background:var(--field);border-radius:5px}
+::selection{background:var(--accent);color:#fff}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border-bottom:2px solid var(--accent);flex-shrink:0}
+.brand{display:flex;align-items:center;gap:8px;cursor:pointer}
+.brand-logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#6b121b);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex-shrink:0}
+.brand-txt b{font-size:13px;display:block}
+.brand-txt span{font-size:9px;color:var(--muted)}
+.top-search{flex:1;max-width:260px;background:var(--field);border:1px solid transparent;border-radius:var(--rs);color:var(--text);padding:9px 12px;font-size:12px;outline:none}
+.top-search:focus{border-color:var(--accent)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--border);padding:5px 10px;border-radius:24px;cursor:pointer}
+.user-chip .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#6b121b);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.user-chip .av img{width:100%;height:100%;object-fit:cover}
+.user-chip .nm{font-size:12px;font-weight:600;line-height:1.1}
+.user-chip small{display:block;font-size:9px;color:var(--muted);font-weight:400}
+.icon-btn{background:var(--field);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);width:36px;height:36px;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.icon-btn:hover{border-color:var(--accent)}
+.burger{display:none;background:var(--field);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);padding:8px 12px;font-size:12px;margin:8px 10px 0}
+.body-wrap{flex:1;display:flex;min-height:0}
+.menu{width:230px;background:var(--panel);border-right:1px solid var(--border);padding:10px 8px;overflow-y:auto;flex-shrink:0}
+.menu-group{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;padding:10px 4px 4px}
+.menu-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px;background:none;border:none;border-radius:var(--r);color:var(--text);font-size:12.5px;text-align:left;margin-bottom:2px}
+.menu-btn:hover{background:var(--panel2)}
+.menu-btn.active{background:var(--accent);color:#fff}
+.menu-btn .cnt{margin-left:auto;font-size:9px;border-radius:10px;padding:1px 6px;background:var(--field);color:var(--muted)}
+.menu-btn.active .cnt{background:rgba(255,255,255,.2);color:#fff}
+.content{flex:1;overflow-y:auto;padding:12px;min-width:0}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}}
+.fade{animation:fu .2s ease}
+.crumbs{font-size:11px;color:var(--muted);margin-bottom:10px}
+.crumbs b{color:var(--text)}
+.page-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.page-head h2{font-size:16px}
+.page-head .desc{font-size:11px;color:var(--muted);width:100%;margin-top:-2px}
+.spacer{margin-left:auto}
+.btn{padding:10px 14px;border:1px solid transparent;border-radius:var(--rs);font-size:12.5px;background:var(--field);color:var(--text)}
+.btn:hover{filter:brightness(1.15)}
+.btn.primary{background:var(--accent);color:#fff;font-weight:600}
+.btn.ghost{background:transparent;border-color:var(--border)}
+.btn.danger{background:#8f1a24;color:#fff}
+.btn.sm{padding:8px 10px;font-size:11px}
+.welcome{background:linear-gradient(120deg,var(--accent),#4a0d13);border-radius:10px;padding:16px;color:#fff;margin-bottom:12px}
+.welcome h3{font-size:15px;margin-bottom:4px}
+.welcome p{font-size:12px;opacity:.92;line-height:1.6}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat-c{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:12px}
+.stat-c .v{font-size:18px;font-weight:700;color:var(--accent2)}
+.stat-c .k{font-size:10px;color:var(--muted);margin-top:2px}
+.cat-card{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:8px;cursor:pointer}
+.cat-card:hover{border-color:var(--accent)}
+.cat-ico{width:36px;height:36px;border-radius:8px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.cat-info{flex:1;min-width:0}
+.cat-info .t{font-size:13px;font-weight:600}
+.cat-info .d{font-size:10.5px;color:var(--muted);margin-top:2px}
+.cat-stats{text-align:right;flex-shrink:0}
+.cat-stats .n{font-size:14px;font-weight:700;color:var(--accent2)}
+.cat-stats .l{font-size:9px;color:var(--muted)}
+.thread-row{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:10px;margin-bottom:6px;cursor:pointer}
+.thread-row:hover{border-color:var(--accent)}
+.thread-row.pinned{border-left:3px solid var(--gold)}
+.thread-row.closed{opacity:.7}
+.tr-main{flex:1;min-width:0}
+.tr-main .t{font-size:13px;font-weight:600}
+.tr-main .m{font-size:10.5px;color:var(--muted);margin-top:2px}
+.tr-main .tag{display:inline-block;font-size:9px;padding:2px 6px;border-radius:10px;margin-right:6px;background:var(--soft);color:var(--accent2);font-weight:600}
+.tr-side{text-align:right;flex-shrink:0}
+.tr-side .n{font-size:12px;font-weight:700}
+.tr-side .l{font-size:9px;color:var(--muted)}
+.pin-badge{font-size:9px;color:var(--gold);font-weight:700;margin-right:4px}
+.post{display:flex;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
+.post-side{width:150px;flex-shrink:0;background:var(--panel2);border-right:1px solid var(--border);padding:10px 8px;text-align:center}
+.post-side .av{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;background:linear-gradient(135deg,var(--accent),#6b121b);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.post-side .av img{width:100%;height:100%;object-fit:cover}
+.post-side .nm{font-size:11.5px;font-weight:700;cursor:pointer;word-break:break-word}
+.post-side .nm:hover{color:var(--accent2)}
+.post-side .rl{font-size:9px;padding:2px 5px;border-radius:10px;display:inline-block;margin-top:4px;font-weight:600}
+.post-side .msg-cnt{font-size:9px;color:var(--muted);margin-top:6px}
+.post-main{flex:1;padding:10px 12px;min-width:0;display:flex;flex-direction:column}
+.post-meta{font-size:10px;color:var(--muted);display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.post-text{flex:1;font-size:12.5px;line-height:1.6;white-space:pre-wrap}
+.post-text .quote{border-left:3px solid var(--accent);background:var(--panel2);padding:6px 8px;margin:4px 0;border-radius:0 4px 4px 0;font-size:11px;color:var(--muted)}
+.post-text .quote b{color:var(--accent2)}
+.post-foot{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);flex-wrap:wrap}
+.like-btn{background:var(--panel2);border:1px solid var(--border);border-radius:14px;color:var(--muted);padding:4px 10px;font-size:11px}
+.like-btn.liked{background:var(--soft);border-color:var(--accent2);color:var(--accent2);font-weight:700}
+.post-foot .act{font-size:11px;color:var(--muted);background:none;border:none;padding:4px 6px}
+.post-foot .act:hover{color:var(--accent2)}
+.post-foot .del{margin-left:auto}
+.edited{font-size:9px;color:var(--muted);font-style:italic}
+.role-guest{background:#3a3a41;color:#9b968f}
+.role-student{background:rgba(255,164,60,.18);color:#ffb057;font-weight:600}
+.role-head{background:linear-gradient(90deg,#ffd66b,#ff9b3d);color:#4a2c00;font-weight:800}
+.role-teacher{background:rgba(67,209,124,.2);color:#43d17c;font-weight:700}
+.role-admin{background:linear-gradient(90deg,#e0364a,#8f1a24);color:#fff;font-weight:800}
+.reply-box,.new-thread-box{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-top:10px}
+.reply-box h4{font-size:13px;margin-bottom:8px;color:var(--accent2)}
+.new-thread-box{margin-bottom:10px}
+.new-thread-box textarea,.new-thread-box input,.new-thread-box select,.reply-box textarea{width:100%;background:var(--field);color:var(--text);border:1px solid transparent;border-radius:var(--rs);padding:10px;font-size:12.5px;outline:none;font-family:inherit}
+.new-thread-box textarea{min-height:100px;resize:vertical;margin-bottom:8px}
+.reply-box textarea{min-height:80px;resize:vertical}
+textarea:focus,input:focus,select:focus{border-color:var(--accent)}
+.profile-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:16px;max-width:520px;margin-bottom:12px}
+.profile-card h3{margin-bottom:10px;font-size:14px;color:var(--accent2)}
+.profile-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.profile-head .big-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#6b121b);color:#fff;font-weight:700;font-size:24px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.profile-head .big-av img{width:100%;height:100%;object-fit:cover}
+.profile-head .title-h{font-size:16px;font-weight:700}
+.profile-head .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.stat-box{background:var(--panel2);border:1px solid var(--border);border-radius:var(--rs);padding:10px;text-align:center}
+.stat-box .v{font-size:16px;font-weight:700;color:var(--accent2)}
+.stat-box .k{font-size:9px;color:var(--muted);margin-top:2px}
+.f-row{margin-bottom:10px}
+.f-row label{font-size:10px;color:var(--muted);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.6px}
+.f-row input,.f-row select{width:100%;background:var(--field);color:var(--text);border:1px solid transparent;border-radius:var(--rs);padding:10px;font-size:12.5px;outline:none;font-family:inherit}
+.f-row select option{background:var(--panel);color:var(--text)}
+.login-note{background:var(--panel);border:1px solid var(--accent);border-radius:var(--r);padding:12px;font-size:11px;line-height:1.5}
+.role-line{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--border);flex-wrap:wrap}
+.role-line:last-child{border-bottom:none}
+.role-line .rl{font-size:9px;padding:2px 5px;border-radius:10px}
+.role-line .mini-av{width:24px;height:24px;border-radius:50%;background:var(--field);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;overflow:hidden;flex-shrink:0}
+.role-line .mini-av img{width:100%;height:100%;object-fit:cover}
+.empty-box{text-align:center;color:var(--muted);padding:24px;font-size:12px;background:var(--panel);border:1px dashed var(--border);border-radius:var(--r)}
+#toasts{position:fixed;bottom:14px;right:12px;z-index:999;display:flex;flex-direction:column;gap:6px}
+.toast{background:var(--panel2);border-left:3px solid var(--accent);border-radius:var(--rs);padding:10px 12px;font-size:12px;box-shadow:var(--sh)}
+.toast.ok{border-left-color:var(--ok)}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:500}
+.modal-ov.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;width:92%;max-width:320px;box-shadow:var(--sh)}
+.modal h4{margin-bottom:8px;font-size:13px}
+.modal p{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+.modal .m-a{display:flex;gap:6px;justify-content:flex-end}
+@media(max-width:640px){
+  .burger{display:block}
+  .menu{position:fixed;top:0;left:-240px;bottom:0;z-index:400;transition:left .2s;box-shadow:var(--sh)}
+  .menu.open{left:0}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .top-search{max-width:120px}
+  .user-chip .nm{display:none}
+  .post{flex-direction:column}
+  .post-side{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border-right:none;border-bottom:1px solid var(--border)}
+  .post-side .av{margin:0}
+  .post-side .msg-cnt{margin-top:0;margin-left:auto}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand" onclick="go('home')">
+    <div class="brand-logo">6Л</div>
+    <div class="brand-txt"><b>Форум 6Л</b><span>классный форум</span></div>
+  </div>
+  <input class="top-search" id="topSearch" placeholder="Поиск…">
+  <div class="top-right">
+    <button class="icon-btn" id="themeBtn" title="Сменить тему">◐</button>
+    <div class="user-chip" onclick="go('profile')">
+      <div class="av" id="chipAv">?</div>
+      <div class="nm"><span id="chipName">Гость</span><small id="chipRole">войдите</small></div>
+    </div>
+  </div>
+</div>
+<div class="body-wrap">
+  <button class="burger" id="burger">☰ Меню</button>
+  <div class="menu" id="menu"></div>
+  <div class="content" id="content"></div>
+</div>
+<div class="modal-ov" id="modalOv">
+  <div class="modal">
+    <h4 id="modalTitle">Подтвердите</h4>
+    <p id="modalText"></p>
+    <div class="m-a">
+      <button class="btn ghost" id="modalCancel">Отмена</button>
+      <button class="btn primary" id="modalOk">ОК</button>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+
+// Для APK укажите HTTPS-адрес API-сервера.
+const API_BASE = 'http://localhost:8080';
+
+const ROLES = [
+  { key:'guest',   name:'Гость',                 cls:'role-guest' },
+  { key:'student', name:'Ученик 6Л',             cls:'role-student' },
+  { key:'head',    name:'Староста класса',       cls:'role-head' },
+  { key:'teacher', name:'Классный руководитель', cls:'role-teacher' },
+  { key:'admin',   name:'Администратор форума',  cls:'role-admin' }
+];
+const ROLE_MAP = {};
+ROLES.forEach(function(r){ ROLE_MAP[r.key] = r; });
+
+const store = {
+  get: function(k, d){ try{ var v = localStorage.getItem('cls6l_' + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set: function(k, v){ try{ localStorage.setItem('cls6l_' + k, JSON.stringify(v)); }catch(e){} }
+};
+
+var token = store.get('token', null);
+var user = null;
+var CATS = [];
+var users = [];
+var counts = {};
+var stats = { threads:0, posts:0, users:0 };
+var threads = [];
+var currentThread = null;
+var profileUser = null;
+
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function norm(s){ return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function toast(msg, type){
+  var t = document.createElement('div');
+  t.className = 'toast ' + (type || '');
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2500);
+}
+function timeAgo(ts){
+  var d = Math.floor((Date.now() - ts) / 1000);
+  if (d < 60) return 'только что';
+  if (d < 3600) return Math.floor(d/60) + ' мин назад';
+  if (d < 86400) return Math.floor(d/3600) + ' ч назад';
+  return Math.floor(d/86400) + ' дн назад';
+}
+function fmtDate(ts){
+  var d = new Date(ts), p = function(x){ return String(x).padStart(2,'0'); };
+  return p(d.getDate()) + '.' + p(d.getMonth()+1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function requireLogin(a){
+  if (user) return true;
+  toast('Войдите, чтобы ' + a);
+  go('profile');
+  return false;
+}
+
+async function api(path, opts){
+  opts = opts || {};
+  var headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  if (token) headers.Authorization = 'Bearer ' + token;
+  var res;
+  try {
+    res = await fetch(API_BASE + path, Object.assign({}, opts, { headers: headers }));
+  } catch (e) {
+    throw new Error('нет связи с сервером');
+  }
+  var data = null;
+  var text = await res.text();
+  if (text) {
+    try { data = JSON.parse(text); } catch (e) { data = null; }
+  }
+  if (!res.ok) {
+    var err = new Error((data && data.error) || 'ошибка сервера');
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function userByName(n){
+  return users.find(function(u){ return norm(u.name) === norm(n); }) || null;
+}
+function userById(id){
+  return users.find(function(u){ return u.id === id; }) || null;
+}
+
+var modalAction = null;
+function confirmModal(title, text, action){
+  $('#modalTitle').textContent = title;
+  $('#modalText').textContent = text;
+  modalAction = action;
+  $('#modalOv').classList.add('open');
+}
+$('#modalCancel').onclick = function(){ modalAction = null; $('#modalOv').classList.remove('open'); };
+$('#modalOk').onclick = function(){ $('#modalOv').classList.remove('open'); if (modalAction) modalAction(); modalAction = null; };
+
+function roleKey(n){
+  if (!n) return 'guest';
+  var u = userByName(n);
+  return u ? u.role : 'student';
+}
+function roleOf(n){ return ROLE_MAP[roleKey(n)] || ROLE_MAP.student; }
+function roleBadge(n){ var r = roleOf(n); return '<span class="rl ' + r.cls + '">' + r.name + '</span>'; }
+function isAdmin(){ return !!user && user.role === 'admin'; }
+function isHead(){ return !!user && (user.role === 'head' || user.role === 'teacher' || user.role === 'admin'); }
+
+function avatarOf(n){
+  var u = userByName(n);
+  if (u && u.avatar) return API_BASE + u.avatar;
+  if (user && norm(user.name) === norm(n) && user.avatar) return API_BASE + user.avatar;
+  return '';
+}
+function avHtml(n){
+  var a = avatarOf(n);
+  return a ? '<img src="' + a + '" alt="">' : esc((n || '?').charAt(0).toUpperCase());
+}
+function pickAvatar(nick){
+  var target = typeof nick === 'object' ? nick : userByName(nick);
+  if (!target && user && nick === user.name) target = user;
+  if (!target){ toast('Пользователь не найден'); return; }
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = function(){
+    var f = inp.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var img = new Image();
+      img.onload = async function(){
+        var c = document.createElement('canvas');
+        c.width = 200; c.height = 200;
+        var ctx = c.getContext('2d');
+        var s = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - s)/2, (img.height - s)/2, s, s, 0, 0, 200, 200);
+        try {
+          await api('/api/users/' + target.id + '/avatar', { method:'POST', body: JSON.stringify({ avatar: c.toDataURL('image/jpeg', 0.8) }) });
+          toast('Аватарка обновлена', 'ok');
+          await reload();
+        } catch (e) { toast(e.message); }
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+var state = { page:'home', cat:null, thread:null };
+var newThreadOpen = false, profileViewName = null;
+
+function pages(){
+  return [
+    { group:'Форум' },
+    { id:'home', name:'Главная', ico:'🏠' },
+    { group:'Разделы' }
+  ].concat(CATS.map(function(c){ return { id:'cat', catId:c.id, name:c.name, ico:c.ico }; })).concat([
+    { group:'Личное' },
+    { id:'my', name:'Мои темы', ico:'🗂️' },
+    { id:'profile', name:'Профиль', ico:'👤' },
+    { group:'Класс' },
+    { id:'classmates', name:'Одноклассники', ico:'👥' },
+    { id:'panel', name:'Панель', ico:'🛡️', onlyAdmin:true }
+  ]);
+}
+
+function tCount(c){ return counts[c] || 0; }
+
+function renderMenu(){
+  var m = $('#menu'); m.innerHTML = '';
+  pages().forEach(function(p){
+    if (p.group){
+      var g = document.createElement('div'); g.className = 'menu-group'; g.textContent = p.group; m.appendChild(g); return;
+    }
+    if (p.onlyAdmin && !isAdmin()) return;
+    if (p.id === 'cat' && p.catId === 'class_news' && !isHead()) return;
+    var b = document.createElement('button');
+    var active = state.page === p.id && (!p.catId || state.cat === p.catId);
+    b.className = 'menu-btn' + (active ? ' active' : '');
+    b.innerHTML = '<span>' + p.ico + '</span><span style="flex:1">' + esc(p.name) + '</span>' + (p.catId ? '<span class="cnt">' + tCount(p.catId) + '</span>' : '');
+    b.onclick = function(){
+      $('#menu').classList.remove('open');
+      if (p.catId) openCat(p.catId); else go(p.id);
+    };
+    m.appendChild(b);
+  });
+}
+function go(p){ state.cat = null; state.thread = null; profileViewName = null; state.page = p; reload(); }
+function openCat(c){ state.page = 'cat'; state.cat = c; state.thread = null; reload(); }
+function openThread(i){ state.page = 'thread'; state.thread = i; reload(); }
+function viewProfile(n){ profileViewName = n; state.page = 'profile'; reload(); }
+
+function catDescOf(c){ return c.desc; }
+function uPosts(){ return user ? ((userById(user.id) || {}).posts || 0) : 0; }
+function cPosts(n){ var u = userByName(n); return u ? u.posts : 0; }
+function lRec(n){ var u = userByName(n); return u ? u.likes : 0; }
+function uThreads(){ return user ? ((userById(user.id) || {}).threads || 0) : 0; }
+
+function renderHome(){
+  var h = '<div class="welcome fade"><h3>Привет, 6Л!</h3><p>Войдите под именем и фамилией. Аккаунт заранее создаёт администратор.</p></div>';
+  h += '<div class="stats-row fade"><div class="stat-c"><div class="v">' + stats.threads + '</div><div class="k">тем</div></div><div class="stat-c"><div class="v">' + stats.posts + '</div><div class="k">сообщений</div></div><div class="stat-c"><div class="v">' + CATS.length + '</div><div class="k">разделов</div></div><div class="stat-c"><div class="v">' + stats.users + '</div><div class="k">участников</div></div></div>';
+  h += '<div class="page-head"><h2>Разделы</h2></div>';
+  CATS.forEach(function(c){
+    if (c.id === 'class_news' && !isHead()) return;
+    h += '<div class="cat-card fade" onclick="openCat(\'' + c.id + '\')"><div class="cat-ico">' + c.ico + '</div><div class="cat-info"><div class="t">' + esc(c.name) + '</div><div class="d">' + esc(catDescOf(c)) + '</div></div><div class="cat-stats"><div class="n">' + tCount(c.id) + '</div><div class="l">тем</div></div></div>';
+  });
+  return h;
+}
+
+function threadRowHtml(t){
+  var c = CATS.find(function(x){ return x.id === t.cat; });
+  return '<div class="thread-row ' + (t.pinned ? 'pinned' : '') + ' ' + (t.closed ? 'closed' : '') + '" onclick="openThread(' + t.id + ')">' +
+    '<div class="tr-main"><div class="t">' + (t.pinned ? '<span class="pin-badge">📌</span>' : '') + esc(t.title) + '</div>' +
+    '<div class="m"><span class="tag">' + esc(t.tag) + '</span>автор: <b>' + esc(t.author) + '</b> · ' + timeAgo(t.lastTs || t.ts) + ' · ' + esc(c ? c.name : '') + '</div></div>' +
+    '<div class="tr-side"><div class="n">' + (t.postCount || 0) + '</div><div class="l">ответов</div><div class="l">👍 ' + (t.likeCount || 0) + '</div></div></div>';
+}
+
+function renderCat(){
+  var c = CATS.find(function(x){ return x.id === state.cat; });
+  if (!c) return renderHome();
+  if (c.id === 'class_news' && !isHead()){
+    return '<div class="empty-box">Раздел только для старосты и классного руководителя.</div>';
+  }
+  var h = '<div class="crumbs"><a onclick="go(\'home\')">Главная</a> / <b>' + esc(c.name) + '</b></div>' +
+    '<div class="page-head"><h2>' + c.ico + ' ' + esc(c.name) + '</h2><div class="spacer"></div>';
+  var canCreate = (c.id === 'news') ? isAdmin() : (c.id === 'class_news') ? isHead() : !!user;
+  if (canCreate) h += '<button class="btn primary" onclick="showNewThread()">+ Тема</button>';
+  if (isAdmin()) h += '<button class="btn sm ghost" onclick="editDesc(\'' + c.id + '\')">Описание</button>';
+  h += '</div><div class="page-head"><div class="desc">' + esc(catDescOf(c)) + '</div></div>' + renderNtb();
+  if (!threads.length) h += '<div class="empty-box">Пока тихо. Создайте тему.</div>';
+  threads.forEach(function(t){ h += threadRowHtml(t); });
+  return h;
+}
+
+async function editDesc(id){
+  if (!isAdmin()) return;
+  var c = CATS.find(function(x){ return x.id === id; });
+  var v = prompt('Описание раздела «' + c.name + '»:', catDescOf(c));
+  if (v === null) return;
+  try {
+    await api('/api/categories/' + id, { method:'PATCH', body: JSON.stringify({ desc: v.trim() }) });
+    toast('Описание обновлено', 'ok');
+    await reload();
+  } catch (e) { toast(e.message); }
+}
+
+function showNewThread(){ if (!requireLogin('создавать темы')) return; newThreadOpen = !newThreadOpen; render(); }
+function renderNtb(){
+  if (!newThreadOpen) return '';
+  return '<div class="new-thread-box"><div class="f-row"><label>Заголовок</label><input id="nti" placeholder="Например: Замены на завтра"></div>' +
+    '<div class="f-row"><label>Метка</label><select id="ntt"><option>Обсуждение</option><option>Важно</option><option>Новость</option><option>Домашка</option></select></div>' +
+    '<div class="f-row"><label>Текст</label><textarea id="ntx"></textarea></div>' +
+    '<div style="display:flex;gap:6px"><button class="btn primary" onclick="ct()">Опубликовать</button><button class="btn ghost" onclick="showNewThread()">Отмена</button></div></div>';
+}
+async function ct(){
+  var title = $('#nti').value.trim(), tag = $('#ntt').value, text = $('#ntx').value.trim();
+  if (title.length < 3){ toast('Короткий заголовок'); return; }
+  if (text.length < 3){ toast('Короткий текст'); return; }
+  try {
+    var th = await api('/api/threads', { method:'POST', body: JSON.stringify({ cat: state.cat, tag: tag, title: title, text: text }) });
+    newThreadOpen = false;
+    toast('Опубликовано', 'ok');
+    openThread(th.id);
+  } catch (e) { toast(e.message); }
+}
+
+function renderThread(){
+  var t = currentThread;
+  if (!t) return renderHome();
+  var c = CATS.find(function(x){ return x.id === t.cat; });
+  var h = '<div class="crumbs"><a onclick="go(\'home\')">Главная</a> / <a onclick="openCat(\'' + t.cat + '\')">' + esc(c ? c.name : '') + '</a> / <b>' + esc(t.title) + '</b></div>' +
+    '<div class="page-head"><h2>' + (t.pinned ? '📌 ' : '') + (t.closed ? '🔒 ' : '') + esc(t.title) + '</h2><div class="spacer"></div>';
+  if (isHead()){
+    h += '<button class="btn sm ' + (t.pinned ? '' : 'ghost') + '" onclick="tp(' + t.id + ')">' + (t.pinned ? 'Открепить' : 'Закрепить') + '</button>' +
+      '<button class="btn sm ' + (t.closed ? '' : 'ghost') + '" onclick="tc(' + t.id + ')">' + (t.closed ? 'Открыть' : 'Закрыть') + '</button>' +
+      '<button class="btn sm danger" onclick="dt(' + t.id + ')">Удалить</button>';
+  }
+  h += '</div>';
+  (t.posts || []).forEach(function(p, i){ h += postHtml(t, p, i); });
+  if (t.closed) h += '<div class="empty-box">Тема закрыта.</div>';
+  else h += '<div class="reply-box"><h4>Ответ</h4><textarea id="rt" placeholder="Напишите…"></textarea><div style="display:flex;gap:6px"><button class="btn primary" onclick="pr(' + t.id + ')">Отправить</button></div></div>';
+  return h;
+}
+
+function postHtml(t, p, i){
+  var liked = user && (p.likes || []).some(function(n){ return norm(n) === norm(user.name); });
+  var lc = (p.likes || []).length;
+  var canEdit = isHead() || (user && norm(p.author) === norm(user.name));
+  var author = userByName(p.author);
+  var at = isAdmin() && author && author.role !== 'admin';
+  var h = '<div class="post"><div class="post-side">' +
+    '<div class="av" onclick="viewProfile(\'' + esc(p.author) + '\')">' + avHtml(p.author) + '</div>' +
+    '<div class="nm" onclick="viewProfile(\'' + esc(p.author) + '\')">' + esc(p.author) + '</div>' +
+    roleBadge(p.author) +
+    '<div class="msg-cnt">сообщений: ' + cPosts(p.author) + '</div>' +
+    (at ? '<button class="btn sm ghost" style="width:100%;margin-top:6px" onclick="pickAvatar(\'' + esc(p.author) + '\')">Аватарка</button>' +
+    '<button class="btn sm ghost" style="width:100%;margin-top:4px" onclick="rp(\'' + esc(p.author) + '\')">Роль</button>' : '') +
+    '</div><div class="post-main"><div class="post-meta"><span>#' + (i+1) + '</span><span>' + fmtDate(p.ts) + '</span>' + (p.edited ? '<span class="edited">изменено</span>' : '') + '</div>' +
+    '<div class="post-text" id="pt_' + p.id + '">' + renderQuote(p.text) + '</div>' +
+    '<div class="post-foot"><button class="like-btn ' + (liked ? 'liked' : '') + '" onclick="tl(' + p.id + ')">👍 ' + lc + '</button>' +
+    '<button class="act" onclick="qq(' + t.id + ',' + p.id + ')">Цитата</button>' +
+    (canEdit ? '<button class="act" onclick="ed(' + t.id + ',' + p.id + ')">Изменить</button><button class="act del" onclick="dp(' + t.id + ',' + p.id + ')">Удалить</button>' : '') +
+    '</div></div></div>';
+  return h;
+}
+function renderQuote(text){
+  var s = esc(text);
+  return s.replace(/^&gt;&gt; ([^\n]+)\n([\s\S]*)$/, function(m, who, rest){
+    return '<div class="quote"><b>' + who + ' писал:</b><br>' + rest + '</div>';
+  });
+}
+async function pr(id){
+  if (!requireLogin('отвечать')) return;
+  var text = $('#rt').value.trim();
+  if (!text){ toast('Пустое сообщение'); return; }
+  try {
+    await api('/api/threads/' + id + '/posts', { method:'POST', body: JSON.stringify({ text: text }) });
+    toast('Отправлено', 'ok');
+    await reload();
+  } catch (e) { toast(e.message); }
+}
+function qq(tid, pid){
+  var t = currentThread;
+  var p = t && (t.posts || []).find(function(x){ return x.id === pid; });
+  if (!p) return;
+  var ta = $('#rt');
+  if (!ta){ toast('Тема закрыта'); return; }
+  ta.value = '>> ' + p.author + '\n' + p.text.split('\n')[0].slice(0, 80) + '\n\n';
+  ta.focus();
+}
+async function tl(pid){
+  if (!requireLogin('ставить лайки')) return;
+  try {
+    await api('/api/posts/' + pid + '/like', { method:'POST', body: '{}' });
+    await reload();
+  } catch (e) { toast(e.message); }
+}
+function ed(tid, pid){
+  var t = currentThread;
+  var p = t && (t.posts || []).find(function(x){ return x.id === pid; });
+  if (!p) return;
+  var el = $('#pt_' + pid);
+  if (!el || el.querySelector('textarea')) return;
+  var ta = document.createElement('textarea');
+  ta.value = p.text;
+  ta.style.cssText = 'width:100%;min-height:90px;background:var(--field);color:var(--text);border:1px solid var(--accent);border-radius:8px;padding:8px;font-family:inherit;font-size:12px;resize:vertical;outline:none';
+  var bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;gap:6px;margin-top:6px';
+  bar.innerHTML = '<button class="btn sm primary">Сохранить</button><button class="btn sm ghost">Отмена</button>';
+  var sb = bar.querySelectorAll('button')[0], cb = bar.querySelectorAll('button')[1];
+  el.innerHTML = ''; el.appendChild(ta); el.appendChild(bar); ta.focus();
+  sb.onclick = async function(){
+    try {
+      await api('/api/posts/' + pid, { method:'PATCH', body: JSON.stringify({ text: ta.value }) });
+      toast('Изменено', 'ok');
+      await reload();
+    } catch (e) { toast(e.message); }
+  };
+  cb.onclick = function(){ render(); };
+}
+function dp(tid, pid){
+  confirmModal('Удалить сообщение?', 'Сообщение будет удалено.', async function(){
+    try {
+      var res = await api('/api/posts/' + pid, { method:'DELETE' });
+      toast('Удалено');
+      if (res.threadDeleted) openCat(res.cat);
+      else await reload();
+    } catch (e) { toast(e.message); }
+  });
+}
+function dt(tid){
+  confirmModal('Удалить тему?', 'Тема со всеми сообщениями будет удалена.', async function(){
+    var cat = currentThread ? currentThread.cat : 'chat';
+    try {
+      await api('/api/threads/' + tid, { method:'DELETE' });
+      toast('Тема удалена');
+      openCat(cat);
+    } catch (e) { toast(e.message); }
+  });
+}
+async function tp(tid){
+  var t = currentThread; if (!t) return;
+  try {
+    await api('/api/threads/' + tid, { method:'PATCH', body: JSON.stringify({ pinned: !t.pinned }) });
+    toast(t.pinned ? 'Откреплено' : 'Закреплено', 'ok');
+    await reload();
+  } catch (e) { toast(e.message); }
+}
+async function tc(tid){
+  var t = currentThread; if (!t) return;
+  try {
+    await api('/api/threads/' + tid, { method:'PATCH', body: JSON.stringify({ closed: !t.closed }) });
+    toast(t.closed ? 'Открыто' : 'Закрыто', 'ok');
+    await reload();
+  } catch (e) { toast(e.message); }
+}
+
+async function rp(n){
+  if (!isAdmin()) return;
+  var target = userByName(n);
+  if (!target){ toast('Пользователь не найден'); return; }
+  var opts = ROLES.filter(function(r){ return r.key !== 'guest'; }).map(function(r, i){ return (i+1) + ' — ' + r.name; }).join('\n');
+  var p = prompt('Роль для ' + n + '. Введите номер:\n' + opts, '1');
+  if (!p) return;
+  var r = ROLES.filter(function(x){ return x.key !== 'guest'; })[parseInt(p, 10) - 1];
+  if (!r){ toast('Нет такой роли'); return; }
+  try {
+    await api('/api/users/' + target.id + '/role', { method:'PATCH', body: JSON.stringify({ role: r.key }) });
+    toast(n + ' — ' + r.name, 'ok');
+    await reload();
+  } catch (e) { toast(e.message); }
+}
+
+function renderClassmates(){
+  var h = '<div class="crumbs"><a onclick="go(\'home\')">Главная</a> / <b>Одноклассники</b></div><div class="page-head"><h2>👥 Кто на форуме</h2></div>';
+  if (!users.length){ h += '<div class="empty-box">Пока никого нет.</div>'; return h; }
+  h += '<div class="profile-card fade">';
+  users.forEach(function(u){
+    var av = avatarOf(u.name);
+    h += '<div class="role-line"><span class="mini-av">' + (av ? '<img src="' + av + '">' : esc(u.name.charAt(0).toUpperCase())) + '</span>' +
+      '<span style="font-weight:700">' + esc(u.name) + '</span>' + roleBadge(u.name) +
+      '<span class="spacer"></span><span style="font-size:10px;color:var(--muted)">' + u.posts + ' сообщ.</span>' +
+      '<a onclick="viewProfile(\'' + esc(u.name) + '\')">профиль</a></div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+function renderPanel(){
+  if (!isAdmin()) return '<div class="empty-box">Панель только для администратора.</div>';
+  var list = users.map(function(u){
+    var me = user && u.id === user.id;
+    var av = avatarOf(u.name);
+    return '<div class="role-line"><span class="mini-av">' + (av ? '<img src="' + av + '">' : esc(u.name.charAt(0).toUpperCase())) + '</span>' +
+      '<span style="font-weight:700">' + esc(u.name) + '</span>' + roleBadge(u.name) +
+      (me ? '<span style="font-size:10px;color:var(--accent2)">это вы</span>' : '') +
+      '<span class="spacer"></span>' +
+      '<button class="btn sm ghost" onclick="pickAvatar(\'' + esc(u.name) + '\')">Аватарка</button>' +
+      (me ? '' : '<button class="btn sm ghost" onclick="rr(' + u.id + ')">Снять роль</button>') + '</div>';
+  }).join('');
+  var opts = ROLES.filter(function(r){ return r.key !== 'guest'; }).map(function(r){ return '<option value="' + r.key + '">' + r.name + '</option>'; }).join('');
+  var dList = CATS.map(function(c){
+    return '<div class="role-line"><span style="font-weight:600">' + c.ico + ' ' + esc(c.name) + '</span>' +
+      '<span style="font-size:10.5px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(catDescOf(c)) + '</span>' +
+      '<button class="btn sm ghost" onclick="editDesc(\'' + c.id + '\')">Изменить</button></div>';
+  }).join('');
+  return '<div class="crumbs"><a onclick="go(\'home\')">Главная</a> / <b>Панель</b></div><div class="page-head"><h2>🛡️ Панель администратора</h2></div>' +
+    '<div class="profile-card"><h3>Новый аккаунт</h3><div class="f-row"><label>Имя и фамилия</label><input id="cn" placeholder="Иван Петров"></div>' +
+    '<div class="f-row"><label>Пароль</label><input id="cp" type="password" placeholder="Временный пароль"></div>' +
+    '<div class="f-row"><label>Роль</label><select id="cr">' + opts + '</select></div>' +
+    '<button class="btn primary" onclick="cu()">Создать</button></div>' +
+    '<div class="profile-card"><h3>Выдача ролей</h3><div class="f-row"><label>Имя и фамилия</label><input id="rn" placeholder="Иван Петров"></div>' +
+    '<div class="f-row"><label>Роль</label><select id="rsl">' + opts + '</select></div>' +
+    '<button class="btn primary" onclick="gr()">Назначить</button></div>' +
+    '<div class="profile-card"><h3>Кто какие роли имеет</h3>' + (list || '<div class="empty-box">Пусто</div>') + '</div>' +
+    '<div class="profile-card"><h3>Аватарки</h3><div class="f-row"><label>Имя и фамилия</label><input id="an" placeholder="Иван Петров"></div>' +
+    '<button class="btn primary" onclick="ga()">Поставить аватарку</button></div>' +
+    '<div class="profile-card"><h3>Описания разделов</h3>' + dList + '</div>' +
+    '<div class="profile-card"><h3>Очистить темы</h3><p style="font-size:10px;color:var(--muted);margin-bottom:8px">Роли и аватарки сохранятся.</p><button class="btn danger" onclick="wf()">Очистить</button></div>';
+}
+async function cu(){
+  try {
+    await api('/api/users', { method:'POST', body: JSON.stringify({ name: $('#cn').value, password: $('#cp').value, role: $('#cr').value }) });
+    toast('Аккаунт создан', 'ok');
+    await reload();
+  } catch (e) { toast(e.message); }
+}
+async function gr(){
+  var target = userByName($('#rn').value);
+  if (!target){ toast('Сначала создайте аккаунт'); return; }
+  try {
+    await api('/api/users/' + target.id + '/role', { method:'PATCH', body: JSON.stringify({ role: $('#rsl').value }) });
+    toast(target.name + ' — ' + ROLE_MAP[$('#rsl').value].name, 'ok');
+    await reload();
+  } catch (e) { toast(e.message); }
+}
+async function rr(id){
+  try {
+    await api('/api/users/' + id + '/role', { method:'PATCH', body: JSON.stringify({ role: 'student' }) });
+    toast('Роль снята');
+    await reload();
+  } catch (e) { toast(e.message); }
+}
+function ga(){
+  var target = userByName($('#an').value);
+  if (!target){ toast('Пользователь не найден'); return; }
+  pickAvatar(target.name);
+}
+function wf(){
+  confirmModal('Очистить форум?', 'Все темы будут удалены. Роли и аватарки сохранятся.', async function(){
+    try {
+      await api('/api/admin/wipe-threads', { method:'POST', body: '{}' });
+      toast('Форум очищен', 'ok');
+      go('home');
+    } catch (e) { toast(e.message); }
+  });
+}
+
+function renderMy(){
+  if (!user) return '<div class="login-note">Войдите в профиле.</div>';
+  var h = '<div class="page-head"><h2>🗂️ Мои темы</h2></div>';
+  if (!threads.length) h += '<div class="empty-box">Вы пока ничего не писали.</div>';
+  threads.forEach(function(t){ h += threadRowHtml(t); });
+  return h;
+}
+
+function renderProfile(){
+  if (profileViewName && (!user || norm(profileViewName) !== norm(user.name))){
+    var n = profileViewName;
+    var info = profileUser || userByName(n) || { name:n, posts:0, threads:0, likes:0 };
+    var av = avatarOf(n);
+    return '<div class="crumbs"><a onclick="go(\'home\')">Главная</a> / <b>Профиль</b></div>' +
+      '<div class="profile-card"><div class="profile-head"><div class="big-av">' + (av ? '<img src="' + av + '">' : esc(n.charAt(0).toUpperCase())) + '</div>' +
+      '<div><div class="title-h">' + esc(n) + '</div><div class="sub">' + roleBadge(n) + '</div></div></div>' +
+      '<div class="stat-row"><div class="stat-box"><div class="v">' + (info.posts || 0) + '</div><div class="k">сообщений</div></div>' +
+      '<div class="stat-box"><div class="v">' + (info.threads || 0) + '</div><div class="k">тем</div></div>' +
+      '<div class="stat-box"><div class="v">' + (info.likes || 0) + '</div><div class="k">лайков</div></div>' +
+      '<div class="stat-box"><div class="v">6Л</div><div class="k">класс</div></div></div></div>';
+  }
+  if (!user){
+    return '<div class="page-head"><h2>Вход</h2></div>' +
+      '<div class="profile-card"><div class="f-row"><label>Имя и фамилия</label><input id="reg" placeholder="Иван Петров"></div>' +
+      '<div class="f-row"><label>Пароль</label><input id="regPass" type="password" placeholder="Пароль"></div>' +
+      '<button class="btn primary" onclick="dr()">Войти на форум</button>' +
+      '<p style="font-size:11px;color:var(--muted);margin-top:10px">Аккаунт создаёт администратор. Пиши настоящее имя — под ним тебя узнают.</p></div>';
+  }
+  var av = avatarOf(user.name);
+  return '<div class="page-head"><h2>Профиль</h2></div>' +
+    '<div class="profile-card"><div class="profile-head"><div class="big-av">' + (av ? '<img src="' + av + '">' : esc(user.name.charAt(0).toUpperCase())) + '</div>' +
+    '<div><div class="title-h">' + esc(user.name) + '</div><div class="sub">' + roleBadge(user.name) + '</div></div>' +
+    '<div class="spacer"></div>' +
+    '<button class="btn ghost sm" onclick="pickAvatar(user.name)">Аватарка</button>' +
+    '<button class="btn ghost sm" onclick="dl()">Выйти</button></div>' +
+    '<div class="stat-row"><div class="stat-box"><div class="v">' + uPosts() + '</div><div class="k">сообщений</div></div>' +
+    '<div class="stat-box"><div class="v">' + uThreads() + '</div><div class="k">тем</div></div>' +
+    '<div class="stat-box"><div class="v">' + lRec(user.name) + '</div><div class="k">лайков</div></div>' +
+    '<div class="stat-box"><div class="v">6Л</div><div class="k">класс</div></div></div>' +
+    (isAdmin()
+      ? '<div class="login-note">Вы администратор. Панель — в меню слева.</div>'
+      : '<div class="login-note">Роль выдаёт администратор.</div>') + '</div>';
+}
+async function dr(){
+  var raw = $('#reg').value.trim().replace(/\s+/g, ' ');
+  var pass = $('#regPass').value;
+  if (raw.length < 5){ toast('Введите имя и фамилию'); return; }
+  if (!pass){ toast('Введите пароль'); return; }
+  try {
+    var res = await api('/api/login', { method:'POST', body: JSON.stringify({ name: raw, password: pass }) });
+    token = res.token;
+    user = res.user;
+    store.set('token', token);
+    updateChip();
+    toast('Привет, ' + user.name + '! Роль: ' + ((ROLE_MAP[user.role] || ROLE_MAP.student).name), 'ok');
+    go('home');
+  } catch (e) { toast(e.message); }
+}
+function dl(){
+  confirmModal('Выйти?', 'Ваши сообщения останутся на форуме.', async function(){
+    try { await api('/api/logout', { method:'POST', body: '{}' }); } catch (e) {}
+    token = null;
+    user = null;
+    store.set('token', null);
+    updateChip();
+    toast('Вы вышли');
+    go('home');
+  });
+}
+function updateChip(){
+  $('#chipName').textContent = user ? user.name : 'Гость';
+  $('#chipRole').textContent = user ? roleOf(user.name).name : 'войдите';
+  $('#chipAv').innerHTML = user ? avHtml(user.name) : '?';
+}
+
+function renderSearch(){
+  var q = ($('#topSearch').value || '').trim();
+  if (!q) return renderHome();
+  var h = '<div class="crumbs"><a onclick="cs()">Главная</a> / <b>Поиск: «' + esc(q) + '»</b></div>';
+  if (!threads.length) h += '<div class="empty-box">Ничего не найдено.</div>';
+  threads.forEach(function(t){ h += threadRowHtml(t); });
+  return h;
+}
+function cs(){ $('#topSearch').value = ''; go('home'); }
+
+function render(){
+  var c = $('#content'); var h = '';
+  switch (state.page){
+    case 'home':       h = renderHome();       break;
+    case 'cat':        h = renderCat();        break;
+    case 'thread':     h = renderThread();     break;
+    case 'my':         h = renderMy();         break;
+    case 'profile':    h = renderProfile();    break;
+    case 'classmates': h = renderClassmates(); break;
+    case 'panel':      h = renderPanel();      break;
+    case 'search':     h = renderSearch();     break;
+    default:           h = renderHome();
+  }
+  c.innerHTML = h;
+}
+
+async function loadBootstrap(){
+  var data = await api('/api/bootstrap');
+  user = data.me;
+  CATS = data.categories || [];
+  users = data.users || [];
+  counts = data.counts || {};
+  stats = data.stats || stats;
+  if (!data.me && token){
+    token = null;
+    store.set('token', null);
+  }
+}
+
+async function loadPageData(){
+  threads = [];
+  currentThread = null;
+  profileUser = null;
+  if (state.page === 'cat' && state.cat){
+    threads = await api('/api/threads?cat=' + encodeURIComponent(state.cat));
+  } else if (state.page === 'thread' && state.thread){
+    currentThread = await api('/api/threads/' + state.thread);
+  } else if (state.page === 'my'){
+    if (user) threads = await api('/api/threads?mine=1');
+  } else if (state.page === 'search'){
+    var q = ($('#topSearch').value || '').trim();
+    threads = q ? await api('/api/search?q=' + encodeURIComponent(q)) : [];
+  } else if (state.page === 'profile' && profileViewName){
+    var found = userByName(profileViewName);
+    if (found) profileUser = await api('/api/users/' + found.id);
+  }
+}
+
+async function reload(){
+  try {
+    await loadBootstrap();
+    await loadPageData();
+    updateChip();
+    renderMenu();
+    render();
+  } catch (e) {
+    toast(e.message);
+    renderMenu();
+    render();
+  }
+}
+
+var st = null;
+$('#topSearch').addEventListener('input', function(){
+  clearTimeout(st);
+  st = setTimeout(function(){
+    var q = $('#topSearch').value.trim();
+    if (!q){ state.page = state.thread ? 'thread' : 'home'; reload(); return; }
+    state.page = 'search'; reload();
+  }, 200);
+});
+$('#topSearch').addEventListener('keydown', function(e){
+  if (e.key === 'Escape') cs();
+  if (e.key === 'Enter'){ state.page = 'search'; reload(); }
+});
+
+$('#burger').onclick = function(){ $('#menu').classList.toggle('open'); };
+
+var THEME_NAMES = { dark:'Тёмно-серая', wine:'Винная', day:'Светлая' };
+var th = store.get('theme', 'dark');
+document.body.setAttribute('data-theme', th);
+$('#themeBtn').onclick = function(){
+  var o = ['dark', 'wine', 'day'];
+  th = o[(o.indexOf(th) + 1) % o.length];
+  document.body.setAttribute('data-theme', th);
+  store.set('theme', th);
+  toast('Тема: ' + THEME_NAMES[th], 'ok');
+};
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && $('#modalOv').classList.contains('open')) $('#modalCancel').click();
+});
+
+reload();
+</script>
+</body>
+</html>

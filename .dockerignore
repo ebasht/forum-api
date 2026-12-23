@@ -1,0 +1,5 @@
+.env
+.git
+.gitignore
+extracted_app.html
+*.md
