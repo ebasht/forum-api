@@ -106,6 +106,35 @@ func (s *Store) UserByID(ctx context.Context, id int64) (User, error) {
 	`, id))
 }
 
+func (s *Store) DeleteUser(ctx context.Context, id int64) error {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	if _, err := tx.Exec(ctx, `DELETE FROM threads WHERE author_id=$1`, id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM posts WHERE author_id=$1`, id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `
+		DELETE FROM threads t
+		WHERE NOT EXISTS (SELECT 1 FROM posts p WHERE p.thread_id = t.id)
+	`); err != nil {
+		return err
+	}
+	tag, err := tx.Exec(ctx, `DELETE FROM users WHERE id=$1`, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return tx.Commit(ctx)
+}
+
 func (s *Store) scanUser(row pgx.Row) (User, error) {
 	var u User
 	err := row.Scan(&u.ID, &u.FirstName, &u.LastName, &u.DisplayName, &u.NameNorm, &u.PasswordHash, &u.Role, &u.HasAvatar, &u.CreatedAt)

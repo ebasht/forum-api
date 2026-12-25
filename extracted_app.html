@@ -196,8 +196,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--accent)}
 <script>
 'use strict';
 
-// Для APK укажите HTTPS-адрес API-сервера.
-const API_BASE = 'http://localhost:8080';
+const API_BASE = 'https://forum-api.mylink.tech';
 
 const ROLES = [
   { key:'guest',   name:'Гость',                 cls:'role-guest' },
@@ -634,7 +633,8 @@ function renderPanel(){
       (me ? '<span style="font-size:10px;color:var(--accent2)">это вы</span>' : '') +
       '<span class="spacer"></span>' +
       '<button class="btn sm ghost" onclick="pickAvatar(\'' + esc(u.name) + '\')">Аватарка</button>' +
-      (me ? '' : '<button class="btn sm ghost" onclick="rr(' + u.id + ')">Снять роль</button>') + '</div>';
+      (me ? '' : '<button class="btn sm ghost" onclick="rr(' + u.id + ')">Снять роль</button>') +
+      (me ? '' : '<button class="btn sm danger" onclick="du(' + u.id + ')">Удалить</button>') + '</div>';
   }).join('');
   var opts = ROLES.filter(function(r){ return r.key !== 'guest'; }).map(function(r){ return '<option value="' + r.key + '">' + r.name + '</option>'; }).join('');
   var dList = CATS.map(function(c){
@@ -678,6 +678,17 @@ async function rr(id){
     toast('Роль снята');
     await reload();
   } catch (e) { toast(e.message); }
+}
+function du(id){
+  var target = userById(id);
+  if (!target){ toast('Пользователь не найден'); return; }
+  confirmModal('Удалить пользователя?', target.name + ' будет удалён вместе со своими темами и сообщениями.', async function(){
+    try {
+      await api('/api/users/' + id, { method:'DELETE' });
+      toast('Пользователь удалён', 'ok');
+      await reload();
+    } catch (e) { toast(e.message); }
+  });
 }
 function ga(){
   var target = userByName($('#an').value);

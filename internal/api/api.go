@@ -45,6 +45,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/users", s.listUsers)
 	mux.HandleFunc("GET /api/users/{id}", s.getUser)
 	mux.HandleFunc("POST /api/users", s.createUser)
+	mux.HandleFunc("DELETE /api/users/{id}", s.deleteUser)
 	mux.HandleFunc("PATCH /api/users/{id}/role", s.patchRole)
 	mux.HandleFunc("POST /api/users/{id}/avatar", s.setAvatar)
 	mux.HandleFunc("GET /api/avatars/{id}", s.getAvatar)
@@ -558,6 +559,31 @@ func (s *Server) createUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, s.userJSON(created))
+}
+
+func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request) {
+	u := s.requireUser(w, r)
+	if u == nil {
+		return
+	}
+	if u.Role != "admin" {
+		writeErr(w, http.StatusForbidden, "только администратор")
+		return
+	}
+	id, err := pathID(r, "id")
+	if err != nil {
+		writeErr(w, http.StatusBadRequest, "некорректный id")
+		return
+	}
+	if id == u.ID {
+		writeErr(w, http.StatusBadRequest, "нельзя удалить себя")
+		return
+	}
+	if err := s.store.DeleteUser(r.Context(), id); err != nil {
+		writeStoreErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 func (s *Server) patchRole(w http.ResponseWriter, r *http.Request) {
